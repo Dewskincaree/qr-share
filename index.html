@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Share - Simple QR Code Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #F7B801;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --border: #E0E0E0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Shapes */
+        .bg-shapes {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            background: white;
+            border-radius: 50%;
+            top: -100px;
+            right: -50px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--accent);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            bottom: 100px;
+            left: -50px;
+            animation-delay: 5s;
+        }
+
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 50%;
+            left: 80%;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(50px, -50px) rotate(120deg); }
+            66% { transform: translate(-30px, 30px) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 4.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.3em;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2em;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        /* Content Type Tabs */
+        .content-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 15px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Input Sections */
+        .input-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .input-section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            border: 3px dashed var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .file-upload-btn:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), #ff8c5a);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: translateY(-1px);
+        }
+
+        /* QR Preview */
+        .qr-preview {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 8px 30px var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        #qrcode {
+            display: inline-block;
+        }
+
+        #qrcode canvas,
+        #qrcode img {
+            border-radius: 8px;
+            display: block;
+        }
+
+        .empty-state {
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .download-section {
+            display: none;
+            margin-top: 25px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .download-section.active {
+            display: block;
+        }
+
+        .btn-download {
+            padding: 14px 30px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px;
+            box-shadow: 0 6px 20px rgba(0, 78, 137, 0.3);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 78, 137, 0.4);
+        }
+
+        /* Content Display */
+        .content-display {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid var(--border);
+        }
+
+        .content-display img {
+            max-width: 100%;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .content-display audio {
+            width: 100%;
+            margin: 15px 0;
+            border-radius: 30px;
+        }
+
+        .content-display iframe {
+            width: 100%;
+            height: 350px;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .content-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5em;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 3em;
+            }
+
+            .card {
+                padding: 30px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .tagline {
+                font-size: 1.1em;
+            }
+
+            .card {
+                padding: 25px;
+                border-radius: 20px;
+            }
+
+            .tab-btn {
+                min-width: 100px;
+                padding: 14px 16px;
+                font-size: 0.85em;
+            }
+
+            .content-tabs {
+                gap: 8px;
+            }
+        }
+
+        /* Success Message */
+        .success-msg {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.3);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 8px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>QR Share</h1>
+            <p class="tagline">Create QR codes in seconds. Share anything, anywhere.</p>
+        </header>
+
+        <div class="main-layout">
+            <!-- Left Panel: Content Input -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <h2>Create Your QR Code</h2>
+                </div>
+
+                <div class="content-tabs">
+                    <button class="tab-btn active" data-tab="url" onclick="switchTab('url')">
+                        🔗 URL
+                    </button>
+                    <button class="tab-btn" data-tab="text" onclick="switchTab('text')">
+                        📝 Text
+                    </button>
+                    <button class="tab-btn" data-tab="photo" onclick="switchTab('photo')">
+                        📸 Photo
+                    </button>
+                    <button class="tab-btn" data-tab="audio" onclick="switchTab('audio')">
+                        🎵 Audio
+                    </button>
+                    <button class="tab-btn" data-tab="youtube" onclick="switchTab('youtube')">
+                        📺 YouTube
+                    </button>
+                </div>
+
+                <!-- URL Input -->
+                <div class="input-section active" id="section-url">
+                    <div class="input-group">
+                        <label>Enter URL</label>
+                        <input type="url" id="input-url" placeholder="https://example.com">
+                        <p class="info-text">Paste any website link</p>
+                    </div>
+                    <button class="btn-generate" onclick="generateQR('url')">Generate QR Code</button>
+                </div>
+
+                <!-- Text Input -->
+                <div class="input-section" id="section-text">
+                    <div class="input-group">
+                        <label>Enter Text</label>
+                        <textarea id="input-text" placeholder="Type your message here..."></textarea>
+                        <p class="info-text">Any text, message, or information</p>
+                    </div>
+                    <button class="btn-generate" onclick="generateQR('text')">Generate QR Code</button>
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="input-section" id="section-photo">
+                    <div class="input-group">
+                        <label>Upload Photo</label>
+                        <div class="file-upload">
+                            <input type="file" id="input-photo" accept="image/*" onchange="updateFileName(this, 'photo-name')">
+                            <label for="input-photo" class="file-upload-btn">
+                                <span style="font-size: 24px;">📁</span>
+                                <span>Click to select photo</span>
+                            </label>
+                        </div>
+                        <div class="file-name" id="photo-name"></div>
+                    </div>
+                    <button class="btn-generate" onclick="generateQR('photo')">Generate QR Code</button>
+                </div>
+
+                <!-- Audio Upload -->
+                <div class="input-section" id="section-audio">
+                    <div class="input-group">
+                        <label>Upload Audio</label>
+                        <div class="file-upload">
+                            <input type="file" id="input-audio" accept="audio/*" onchange="updateFileName(this, 'audio-name')">
+                            <label for="input-audio" class="file-upload-btn">
+                                <span style="font-size: 24px;">🎼</span>
+                                <span>Click to select audio</span>
+                            </label>
+                        </div>
+                        <div class="file-name" id="audio-name"></div>
+                    </div>
+                    <button class="btn-generate" onclick="generateQR('audio')">Generate QR Code</button>
+                </div>
+
+                <!-- YouTube Input -->
+                <div class="input-section" id="section-youtube">
+                    <div class="input-group">
+                        <label>YouTube URL</label>
+                        <input type="url" id="input-youtube" placeholder="https://youtube.com/watch?v=...">
+                        <p class="info-text">Paste any YouTube video link</p>
+                    </div>
+                    <button class="btn-generate" onclick="generateQR('youtube')">Generate QR Code</button>
+                </div>
+            </div>
+
+            <!-- Right Panel: QR Preview -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📱</div>
+                    <h2>Your QR Code</h2>
+                </div>
+
+                <div id="success-container"></div>
+
+                <div class="qr-preview">
+                    <div id="qr-empty-state">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📲</div>
+                            <p>Your QR code will appear here</p>
+                        </div>
+                    </div>
+                    <div id="qr-generated" style="display: none;">
+                        <div class="qr-container">
+                            <div id="qrcode"></div>
+                        </div>
+                        <div class="download-section" id="download-section">
+                            <button class="btn-download" onclick="downloadQR()">💾 Download QR Code</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="content-preview"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQR = null;
+        let currentContent = null;
+        const baseURL = window.location.href.split('?')[0];
+        
+        // Scan counter system
+        function incrementScanCount(contentId) {
+            let scanCounts = {};
+            try {
+                const stored = localStorage.getItem('qrScanCounts');
+                if (stored) {
+                    scanCounts = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('Error loading scan counts:', e);
+            }
+            
+            if (!scanCounts[contentId]) {
+                scanCounts[contentId] = 0;
+            }
+            scanCounts[contentId]++;
+            
+            try {
+                localStorage.setItem('qrScanCounts', JSON.stringify(scanCounts));
+            } catch (e) {
+                console.error('Error saving scan count:', e);
+            }
+            
+            return scanCounts[contentId];
+        }
+        
+        function getScanCount(contentId) {
+            try {
+                const stored = localStorage.getItem('qrScanCounts');
+                if (stored) {
+                    const scanCounts = JSON.parse(stored);
+                    return scanCounts[contentId] || 0;
+                }
+            } catch (e) {
+                console.error('Error getting scan count:', e);
+            }
+            return 0;
+        }
+
+        // Switch between tabs
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            // Update sections
+            document.querySelectorAll('.input-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`section-${tab}`).classList.add('active');
+        }
+
+        // Update file name display
+        function updateFileName(input, displayId) {
+            const display = document.getElementById(displayId);
+            if (input.files && input.files[0]) {
+                display.textContent = `Selected: ${input.files[0].name}`;
+            }
+        }
+
+        // Generate QR Code
+        function generateQR(type) {
+            let qrData = '';
+            let content = null;
+
+            switch(type) {
+                case 'url':
+                    const urlInput = document.getElementById('input-url').value.trim();
+                    if (!urlInput) {
+                        alert('Please enter a URL');
+                        return;
+                    }
+                    if (!isValidURL(urlInput)) {
+                        alert('Please enter a valid URL (starting with http:// or https://)');
+                        return;
+                    }
+                    qrData = urlInput;
+                    content = { type: 'url', data: urlInput };
+                    break;
+
+                case 'text':
+                    const textInput = document.getElementById('input-text').value.trim();
+                    if (!textInput) {
+                        alert('Please enter some text');
+                        return;
+                    }
+                    qrData = textInput;
+                    content = { type: 'text', data: textInput };
+                    break;
+
+                case 'photo':
+                    const photoInput = document.getElementById('input-photo');
+                    if (!photoInput.files || !photoInput.files[0]) {
+                        alert('Please select a photo');
+                        return;
+                    }
+                    const photoFile = photoInput.files[0];
+                    const photoReader = new FileReader();
+                    photoReader.onload = function(e) {
+                        content = { type: 'photo', data: e.target.result };
+                        saveAndDisplayQR(content);
+                    };
+                    photoReader.readAsDataURL(photoFile);
+                    return;
+
+                case 'audio':
+                    const audioInput = document.getElementById('input-audio');
+                    if (!audioInput.files || !audioInput.files[0]) {
+                        alert('Please select an audio file');
+                        return;
+                    }
+                    const audioFile = audioInput.files[0];
+                    const audioReader = new FileReader();
+                    audioReader.onload = function(e) {
+                        content = { type: 'audio', data: e.target.result };
+                        saveAndDisplayQR(content);
+                    };
+                    audioReader.readAsDataURL(audioFile);
+                    return;
+
+                case 'youtube':
+                    const youtubeInput = document.getElementById('input-youtube').value.trim();
+                    if (!youtubeInput) {
+                        alert('Please enter a YouTube URL');
+                        return;
+                    }
+                    const videoId = extractYouTubeID(youtubeInput);
+                    if (!videoId) {
+                        alert('Invalid YouTube URL');
+                        return;
+                    }
+                    qrData = youtubeInput;
+                    content = { type: 'youtube', data: videoId, url: youtubeInput };
+                    break;
+            }
+
+            if (content && qrData) {
+                createQRCode(qrData, content);
+            }
+        }
+
+        // Create QR Code directly
+        function createQRCode(qrData, content) {
+            currentContent = content;
+
+            // Clear previous QR
+            document.getElementById('qrcode').innerHTML = '';
+
+            // Generate new QR - smaller size
+            try {
+                currentQR = new QRCode(document.getElementById('qrcode'), {
+                    text: qrData,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#1A1A2E",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                console.error('QR generation error:', e);
+                alert('Error generating QR code. Please try again.');
+                return;
+            }
+
+            // Show QR section
+            document.getElementById('qr-empty-state').style.display = 'none';
+            document.getElementById('qr-generated').style.display = 'block';
+            document.getElementById('download-section').classList.add('active');
+
+            // Show success message
+            showSuccess();
+
+            // Show content preview
+            displayContentPreview(content);
+        }
+
+        // Save content and display QR for file uploads
+        function saveAndDisplayQR(content) {
+            const contentId = Date.now().toString();
+            content.id = contentId;
+
+            // Save to storage
+            let allContent = [];
+            try {
+                const stored = localStorage.getItem('qrContents');
+                if (stored) {
+                    allContent = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('Storage error:', e);
+            }
+
+            allContent.push(content);
+            
+            try {
+                localStorage.setItem('qrContents', JSON.stringify(allContent));
+            } catch (e) {
+                console.error('Storage error:', e);
+                alert('Error saving content. File might be too large.');
+                return;
+            }
+
+            // Generate QR code URL for viewing the uploaded content
+            const baseURL = window.location.href.split('?')[0];
+            const qrURL = `${baseURL}?view=${contentId}`;
+
+            currentContent = content;
+
+            // Clear previous QR
+            document.getElementById('qrcode').innerHTML = '';
+
+            // Generate new QR - smaller size
+            try {
+                currentQR = new QRCode(document.getElementById('qrcode'), {
+                    text: qrURL,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#1A1A2E",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                console.error('QR generation error:', e);
+                alert('Error generating QR code. Please try again.');
+                return;
+            }
+
+            // Show QR section
+            document.getElementById('qr-empty-state').style.display = 'none';
+            document.getElementById('qr-generated').style.display = 'block';
+            document.getElementById('download-section').classList.add('active');
+
+            // Show success message
+            showSuccess();
+
+            // Show content preview
+            displayContentPreview(content);
+        }
+
+        // Display content preview
+        function displayContentPreview(content) {
+            const preview = document.getElementById('content-preview');
+            const scanCount = getScanCount(content.id);
+            let html = '<div class="content-display">';
+
+            switch(content.type) {
+                case 'url':
+                    html += `<p class="content-title">🔗 URL Link</p>`;
+                    html += `<p style="word-break: break-all; color: #666; font-size: 0.9em;">${content.data}</p>`;
+                    html += `<p style="margin-top: 10px; font-size: 0.85em; color: #999;">QR code links directly to this URL</p>`;
+                    break;
+
+                case 'text':
+                    html += `<p class="content-title">📝 Text Message</p>`;
+                    html += `<p style="color: #666; white-space: pre-wrap; font-size: 0.9em;">${content.data}</p>`;
+                    html += `<p style="margin-top: 10px; font-size: 0.85em; color: #999;">QR code shows this text on a blank page</p>`;
+                    break;
+
+                case 'photo':
+                    html += `<p class="content-title">📸 Photo</p>`;
+                    html += `<img src="${content.data}" alt="Uploaded photo" style="max-height: 200px;">`;
+                    html += `<p style="margin-top: 10px; font-size: 0.85em; color: #999;">QR code displays this photo directly</p>`;
+                    break;
+
+                case 'audio':
+                    html += `<p class="content-title">🎵 Audio</p>`;
+                    html += `<audio controls src="${content.data}"></audio>`;
+                    html += `<p style="margin-top: 10px; font-size: 0.85em; color: #999;">QR code plays this audio directly</p>`;
+                    break;
+
+                case 'youtube':
+                    html += `<p class="content-title">📺 YouTube Video</p>`;
+                    html += `<iframe src="https://www.youtube.com/embed/${content.data}" frameborder="0" allowfullscreen></iframe>`;
+                    html += `<p style="margin-top: 10px; font-size: 0.85em; color: #999;">QR code links to: ${content.url || 'YouTube video'}</p>`;
+                    break;
+            }
+
+            // Add scan counter
+            if (content.id) {
+                html += `
+                    <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; color: white; text-align: center;">
+                        <div style="font-size: 2em; font-weight: bold; margin-bottom: 5px;">${scanCount}</div>
+                        <div style="font-size: 0.9em; opacity: 0.9;">Total Scans</div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            preview.innerHTML = html;
+        }
+
+        // Show success message
+        function showSuccess() {
+            const container = document.getElementById('success-container');
+            container.innerHTML = '<div class="success-msg">✓ QR Code generated successfully!</div>';
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        // Download QR Code
+        function downloadQR() {
+            // Try to get canvas first, then img
+            let canvas = document.querySelector('#qrcode canvas');
+            
+            if (!canvas) {
+                // If no canvas, try to get image and convert it
+                const img = document.querySelector('#qrcode img');
+                if (!img) {
+                    alert('No QR code to download');
+                    return;
+                }
+                
+                // Create a canvas from the image
+                canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+            }
+
+            try {
+                const url = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `qr-code-${Date.now()}.png`;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Download error:', e);
+                alert('Error downloading QR code. Please try again.');
+            }
+        }
+
+        // Validate URL
+        function isValidURL(string) {
+            try {
+                const url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Extract YouTube ID
+        function extractYouTubeID(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // Check if viewing content
+        function checkViewMode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const viewId = urlParams.get('view');
+
+            if (viewId) {
+                // Load and display content
+                try {
+                    const stored = localStorage.getItem('qrContents');
+                    if (stored) {
+                        const allContent = JSON.parse(stored);
+                        const content = allContent.find(c => c.id === viewId);
+
+                        if (content) {
+                            displayViewMode(content);
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error loading content:', e);
+                }
+            }
+        }
+
+        // Display content in view mode
+        function displayViewMode(content) {
+            // Increment scan counter
+            const scanCount = incrementScanCount(content.id);
+            
+            // Create clean display based on content type
+            const html = `
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>QR Share - View Content</title>
+                    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-family: 'DM Sans', sans-serif;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            min-height: 100vh;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            padding: 20px;
+                        }
+                        .container {
+                            background: white;
+                            border-radius: 30px;
+                            padding: 40px;
+                            max-width: 900px;
+                            width: 100%;
+                            box-shadow: 0 30px 90px rgba(0,0,0,0.3);
+                            animation: fadeIn 0.5s ease;
+                        }
+                        @keyframes fadeIn {
+                            from { opacity: 0; transform: translateY(20px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+                        h1 {
+                            font-family: 'Syne', sans-serif;
+                            margin-bottom: 25px;
+                            color: #1A1A2E;
+                            font-size: 2em;
+                        }
+                        .text-content {
+                            font-size: 1.3em;
+                            line-height: 1.8;
+                            color: #333;
+                            white-space: pre-wrap;
+                            word-wrap: break-word;
+                        }
+                        img {
+                            max-width: 100%;
+                            height: auto;
+                            border-radius: 15px;
+                            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                            display: block;
+                            margin: 0 auto;
+                        }
+                        audio {
+                            width: 100%;
+                            margin: 20px 0;
+                            border-radius: 50px;
+                        }
+                        .video-container {
+                            position: relative;
+                            padding-bottom: 56.25%;
+                            height: 0;
+                            overflow: hidden;
+                            border-radius: 15px;
+                            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                        }
+                        .video-container iframe {
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                        }
+                        .url-link {
+                            display: inline-block;
+                            padding: 16px 32px;
+                            background: linear-gradient(135deg, #FF6B35, #ff8c5a);
+                            color: white;
+                            text-decoration: none;
+                            border-radius: 12px;
+                            font-weight: 600;
+                            margin-top: 20px;
+                            transition: all 0.3s ease;
+                            font-size: 1.1em;
+                        }
+                        .url-link:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+                        }
+                        .url-text {
+                            color: #666;
+                            word-break: break-all;
+                            margin: 15px 0;
+                            font-size: 0.95em;
+                            background: #f8f9fa;
+                            padding: 15px;
+                            border-radius: 10px;
+                        }
+                        .scan-badge {
+                            display: inline-block;
+                            background: linear-gradient(135deg, #667eea, #764ba2);
+                            color: white;
+                            padding: 8px 20px;
+                            border-radius: 20px;
+                            font-size: 0.9em;
+                            margin-top: 20px;
+                            font-weight: 600;
+                        }
+                        @media (max-width: 640px) {
+                            .container {
+                                padding: 25px;
+                                border-radius: 20px;
+                            }
+                            h1 {
+                                font-size: 1.5em;
+                            }
+                            .text-content {
+                                font-size: 1.1em;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        ${getContentHTML(content, scanCount)}
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            document.open();
+            document.write(html);
+            document.close();
+        }
+
+        // Get HTML for content
+        function getContentHTML(content, scanCount) {
+            let html = '';
+
+            switch(content.type) {
+                case 'url':
+                    html = `
+                        <h1>🔗 Redirecting to Link</h1>
+                        <div class="url-text">${content.data}</div>
+                        <a href="${content.data}" class="url-link">Open Link →</a>
+                        ${scanCount ? `<div class="scan-badge">👁️ Viewed ${scanCount} times</div>` : ''}
+                    `;
+                    break;
+
+                case 'text':
+                    html = `
+                        <h1>📝 Message</h1>
+                        <div class="text-content">${escapeHtml(content.data)}</div>
+                        ${scanCount ? `<div class="scan-badge">👁️ Viewed ${scanCount} times</div>` : ''}
+                    `;
+                    break;
+
+                case 'photo':
+                    html = `
+                        <h1>📸 Photo</h1>
+                        <img src="${content.data}" alt="Shared photo">
+                        ${scanCount ? `<div class="scan-badge">👁️ Viewed ${scanCount} times</div>` : ''}
+                    `;
+                    break;
+
+                case 'audio':
+                    html = `
+                        <h1>🎵 Audio</h1>
+                        <audio controls autoplay src="${content.data}"></audio>
+                        ${scanCount ? `<div class="scan-badge">👁️ Played ${scanCount} times</div>` : ''}
+                    `;
+                    break;
+
+                case 'youtube':
+                    html = `
+                        <h1>📺 Video</h1>
+                        <div class="video-container">
+                            <iframe src="https://www.youtube.com/embed/${content.data}?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        ${content.url ? `<a href="${content.url}" target="_blank" class="url-link" style="margin-top: 20px;">Watch on YouTube</a>` : ''}
+                        ${scanCount ? `<div class="scan-badge">👁️ Viewed ${scanCount} times</div>` : ''}
+                    `;
+                    break;
+            }
+
+            return html;
+        }
+        
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Initialize
+        window.onload = function() {
+            checkViewMode();
+        };
+    </script>
+</body>
+</html>
